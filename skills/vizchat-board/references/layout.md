@@ -25,7 +25,9 @@ Horizontal grid: 80 safe margin left and right, 12 columns × 110 + 11 gutters �
 - Column start `col(n) = 80 + (n-1) × 150`: col(1)=80 col(4)=530 col(5)=680 col(7)=980 col(8)=1130 col(9)=1280
 - Span width `span(n) = n × 110 + (n-1) × 40`: span(4)=560 span(5)=710 span(6)=860 span(7)=1010 span(8)=1160 span(12)=1760
 
-Vertical (storyboards): regular widgets go in y ∈ [200, 940] (canvas height minus 140); the title band above and the footer band below are reserved for pinned widgets. Dashboards have neither band; see their reference.
+Vertical (storyboards): regular widgets go in y ∈ [200, 940] (canvas height minus 140); the title band above and the footer band below are reserved for pinned widgets such as the slide title and page number — a board
+without such pinned widgets has no bands, and the whole canvas is available. When one slide should fill the whole screen (a film shot, a panorama), turn off the slide title
+and page number on that slide with `pinnedOverrides` and fill it, or make that widget a pinned widget switched on only on that slide (the title and page number sit on top of it; see `pinned-and-background`). Dashboards have neither band; see their reference.
 
 Common layouts (all on the grid, right edge always 1840, bottom always 940 — copy as is):
 

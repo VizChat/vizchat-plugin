@@ -39,9 +39,7 @@ call `list_workspaces` first: it lists the user's workspaces (name, type). When 
 
 ## Long tasks
 
-Operations such as compiling, checking, rendering and publishing may not finish within the call and return a job id instead.
-Check it with `get_job` until `status` is terminal; the result is in `result` (on failure in `error`, same shape as other failures).
-Do something else between checks rather than polling in a tight loop.
+The web agent waits for long-running tasks to finish within the original tool call. If compilation, checks, rendering, or publishing through the connector return only a job handle, call `get_job` until `status` is terminal. Read `result` on success and `error` on failure. Leave time between checks.
 
 ## Computation, search, web pages
 

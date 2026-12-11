@@ -47,8 +47,8 @@ export const QuizCard = defineComponent({
 ```
 
 - **How to write it**: `defineComponent` with a render function — `h()`, or JSX in a `.tsx` file imported from `src/index.ts` that starts with
-  `/** @jsxImportSource vue */`. No template strings: compiling a template at runtime needs `new Function`, which strict-CSP hosts (MCP
-  hosts among them) block. No `.vue` single-file components (the compiler does not process them).
+  `/** @jsxImportSource vue */`. No template strings: compiling a template at runtime needs `new Function`, so in strict-CSP hosts (MCP
+  hosts among others) the widget only shows a placeholder. No `.vue` single-file components (the compiler does not process them).
 - Declare `vue` in `dependencies`. A bundle only ever contains one copy of Vue (the compiler resolves `vue` from the entry for every importer).
 - **Composables** (`@vizchat/widget-sdk/vue`, called in `setup()`):
 

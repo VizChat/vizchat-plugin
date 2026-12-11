@@ -49,4 +49,4 @@ Only these union shapes get a dedicated control; any other union falls back to "
   (bounded by the number branch's min / max). Put the literals' display names in the field's i18n entry as `"_rjsf_options": { "auto": "Auto" }`; without them the raw value is shown.
 - A string + the empty string (such as `z.string().url().or(z.literal(''))`): a plain text box; clearing it writes `''` ("not filled in yet"); a half-typed value that doesn't meet the format isn't written.
 
-Put the DataEditor in its own file: the property panel isn't governed by canvas typography, and a file separate from the canvas view isn't flagged by `[typography]`.
+Put the DataEditor in its own file: the property panel isn't governed by canvas typography, and a file separate from the canvas view isn't listed in the compile warnings for fixed font sizes.

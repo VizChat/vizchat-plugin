@@ -7,7 +7,7 @@ narrated storyboards, dashboards and custom visual widgets.
 - **vizchat-board** — create and edit storyboards (`.stb`) and dashboards (`.dsb`).
 - **vizchat-widget** — develop custom widgets.
 
-The plugin contains only skills, a slash command (`/vizchat:update`) and hooks. It works through the `vizchat` CLI on
+The plugin contains only skills, slash commands (`/vizchat:update` and `/vizchat:publish`) and hooks. It works through the `vizchat` CLI on
 your machine — it does not connect to VizChat by itself.
 
 ## Before you start
@@ -25,7 +25,17 @@ vizchat auth login
 | Codex       | `codex plugin marketplace add VizChat/vizchat-plugin`, then install **vizchat** from `/plugins` (review and trust its hooks in `/hooks`). `vizchat` talks to the VizChat desktop app and the server, which Codex's default sandbox blocks: when Codex asks to run a `vizchat` command outside the sandbox, approve it, and choose not to be asked again for `vizchat` commands if Codex offers that. VizChat workspace folders are not git repositories, so Codex opens them read-only without asking whether to trust them and turns these requests down: switch to **Auto** in `/permissions`, or start Codex there with `codex -a on-request -s workspace-write` |
 | Kimi Code   | `/plugins install https://github.com/VizChat/vizchat-plugin`, then `/reload`                                                                                                                                                        |
 | Cursor      | Clone this repository into `~/.cursor/plugins/local/vizchat/` and run **Reload Window**                                                                                                                               |
-| OpenCode    | Clone this repository and add its `skills` folder to `skills` in `opencode.json` (for example `"skills": ["~/vizchat-plugin/skills"]`); copy `commands/*.md` into `~/.config/opencode/command/` for the slash command |
+| OpenCode    | Clone this repository and add its `skills` folder to `skills` in `opencode.json` (for example `"skills": ["~/vizchat-plugin/skills"]`); copy `commands/*.md` into `~/.config/opencode/command/` for the slash commands |
+
+## Keep it up to date
+
+New versions of the skills follow new versions of the `vizchat` CLI, so update the plugin when you update the CLI.
+
+- **Claude Code** does not auto-update plugins from third-party marketplaces by default. Turn it on once: run `/plugin`,
+  open **Marketplaces**, select **vizchat-plugin** and enable auto-update. To update by hand instead, run
+  `/plugin marketplace update vizchat-plugin`, then `/reload-plugins`.
+- **Cursor** and **OpenCode**: `git pull` in the folder you cloned.
+- **Codex** and **Kimi Code**: update **vizchat** from `/plugins`.
 
 ## Hooks (Claude Code and Codex)
 

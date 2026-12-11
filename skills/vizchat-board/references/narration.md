@@ -28,8 +28,10 @@ config:
 - **When you create or rewrite the narration, set `sourceLocale` to the language you actually wrote**: without it the platform guesses the source language from the text, and narration mixed with terminology gets it wrong; `check_board` warns when it is missing.
 
 - Voices: Kore, Despina, Erinome, Aoede, Leda (female); Charon, Rasalgethi, Sadaltager, Puck, Iapetus (male). `check_board` reports a voice not on this list.
-- Write the narration in one language only (`sourceLocale`): the platform translates it into the other `locales` and keeps them in step after every save (only pages whose source changed, charged to the author by usage); do not write translations into the YAML yourself. Translations the author edited in the editor are kept.
+- Write the narration in one language only (`sourceLocale`): the platform translates it into the other `locales` languages when viewed in the editor, exported, or published (incremental updates, charged to the author by usage); do not write translations into the YAML yourself. Translations the author edited in the editor are kept.
 - Publishing prepares the translation and the audio for every slide in each `locales` language (paid by the author; publishing stops if credits run short; players embedded on other websites play only these languages); viewers can also pick other languages and voices in the playback bar, and a language the author did not provide is generated at the cost of the first viewer who picks it.
+
+- Text in widgets meant for people to read (titles, labels, captions, table contents) is translated and kept in step together with the narration; data a widget reads from a workspace file is not translated. Which fields can be translated is declared by the widget; whether a given item is translated is decided item by item by the platform: brand names, code, chemical formulas, standalone numbers and decorative display lettering stay as written.
 
 | Marker | Syntax | Effect |
 | --- | --- | --- |
@@ -77,3 +79,27 @@ cues:
 - `wait: [<widget id>, …]` waits only for the listed widgets; `wait: true` waits for everything on the page. The listed widgets must already be on this slide before the cue (or be pinned widgets); a wrong id is rejected as an error.
 - When there is nothing to wait for, playback passes straight through without pausing. Viewers can always skip; in a video export each page waits at most the cap chosen when exporting.
 - Use it only where not waiting would make the narration wrong; do not add it where narration and visuals already line up.
+
+## Reading and changing translations
+
+Translations are not in the board file (each language has its own narration bundle); the copies under `.vizchat/derived/` in a local workspace are read-only mirrors, and editing them has no effect. When you run the following CLI commands in a local workspace, the CLI pushes local changes first, then uses the source text in the cloud.
+
+- `get_board_translations` (CLI `vizchat board translation get`): every translation in one language — each slide's narration and each piece of widget text, each with its source and whether it is stale. This is read-only and does not queue translation. It distinguishes missing, stale, in-progress, and failed translations.
+- `update_board_translations` (CLI `vizchat board translation update`): writes translations of slide narration and widget text items, or keeps an item in the source language (`keep`). Each item is checked and reported on its own; an item without `base` is taken against the source now in the board. If an initial translation is missing, ask the author to open that language in the editor.
+- To see how a language lays out: `render_board` with `locale` (CLI `--locale`, rendered in the cloud) — the text inside widgets switches to that language's translation; titles and narration stay in the source language. Use it to check whether translations overflow or get cut off.
+- When the user only wants the wording of one language changed, change only that language's translation. When the meaning changes, change the source with `edit_yaml_path` first, then call `update_board_translations` for the languages you want to word yourself; the languages you leave out receive minimal edits as needed when used, following the standard below.
+
+## Translation standard
+
+<!-- translation-standard:start -->
+
+Keep the meaning in step, never the wording. This applies in every direction: a source change synced to the other languages, a change in one language carried back to the source, and several languages changed at once:
+
+1. Wording changes do not spread: synonyms, word order, typo fixes and polishing the tone change only the language that was edited.
+2. When the meaning changes, change only the matching part: information added or removed, a number, a conclusion or a proper name changed — the other languages change only the matching words and keep everything else as it is.
+3. Rewrite a whole passage only when the whole passage was rewritten: when the meaning of one passage changes as a whole, rewrite that passage of the translation; the other passages on the same page still get a minimal edit.
+4. Fixing a mistranslation is not carried back: when the edit corrects a wrong translation (the translation did not say what the source says), the source and the other languages stay as they are.
+
+Structural rules: cue markers in the narration can be moved but never added or removed; an item kept in the source language stays kept while its source does not change; do not add or remove formatting from the source (headings, list items, emphasis, links); inside formulas translate only the natural-language words — the formulas themselves and their number stay unchanged.
+
+<!-- translation-standard:end -->

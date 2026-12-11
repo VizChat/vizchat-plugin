@@ -14,6 +14,7 @@ meta:
   tags: [<tag>, <tag>]
   cover: <which page is the cover, optional, defaults to 1>
 slides:
+  - section: <section name, optional>
   - id: <slide id>
     title: <slide title>
     markedText: <narration with embedded markers>
@@ -45,6 +46,31 @@ slides:
 | | `args` | Operation arguments |
 | | `transient` | Optional; `true` means undone once narrated (in the reference on widget and canvas operations) |
 
+## Sections
+
+When a board has many pages you can group consecutive pages into a section, like a PowerPoint section: write an entry in `slides` with only `section`, meaning "a new section starts here",
+running to the next section entry or the end of the list. Sections are only for the author to organize: the editor's page list groups pages by section and can collapse them, PPTX export keeps them as sections, Markdown export
+makes the section name a level-2 heading and page titles level 3, and the published work's table of contents is grouped by section; playback, video and narration are not affected at all.
+
+```yaml
+slides:
+  - id: cover          # pages before the first section belong to no section
+    title: Cover
+    ...
+  - section: Multiple choice
+  - id: q1
+    ...
+  - section: Free response
+  - id: q15
+    ...
+```
+
+- Sections have one level and cannot nest; a section name cannot be empty; several sections may share a name.
+- **A section entry is not a page**: page numbers, page counts, `meta.cover`, and page ranges in export and `vizchat board export --pages` count pages only. When editing by path, `slides[3]` is
+  the 4th entry, and with section entries before it, it is not the 4th page: count before you edit.
+- **A section has at least one page**: a section entry followed directly by another section entry, or at the end of the list, makes `check_board` report `empty-section`.
+- Deleting or moving pages leaves section entries in place; if you delete every page of a section, delete its section entry too, or move pages into it.
+
 ## Size limits
 
-A storyboard has at most 200 slides and 500 pinned widgets; a dashboard at most 100 widgets and 1000 edges; each cue at most 10 operations.
+A storyboard has at most 200 slides (section entries do not count) and 500 pinned widgets; a dashboard at most 100 widgets and 1000 edges; each cue at most 10 operations.

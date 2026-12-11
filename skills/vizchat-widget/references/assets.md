@@ -2,7 +2,7 @@
 
 ## Widgets whose content comes from a file
 
-Widgets for images, PDF, HTML and the like keep the default snapshot empty (no references to package assets), name the source field `content.source` (`AssetSource`), and make the empty state a drop zone:
+Whether the default snapshot has content is covered in `references/conventions`, "Default snapshot". Name the source field `content.source` (`AssetSource`), and make the empty state a drop zone:
 
 - inline: `useDocumentDrop({ accept })` (destructure it);
 - nested: `bindDocumentDrop(el, { accept, upload: () => ctx.documentUpload(), onPhaseChange })`.
@@ -23,6 +23,9 @@ animations that must play to their end — has to be registered, or thumbnails a
   Once anything is registered, the platform stops observing CSS transitions and animations — cover the transitions you need waited on with one of the two ways above.
 - nested: `ctx.trackPending` has the same shape. The last step of the default check waits for it; with `readiness: 'manual'`, `ctx.signalReady()` also waits for it to finish before actually reporting.
 - Each item has a timeout (15 seconds); when it expires the item counts as finished and a warning goes to the console. Failure is also a final state: draw the failure state, then end the registration (a `track`ed promise that rejects ends it automatically).
+- **Load errors from third-party resources are hard findings too**: the render and publish reviews record every error in the console (a resource 404, a request blocked by CORS) as a render error, no matter who sent the request.
+  So don't probe for a resource by "trying a few URLs and moving on when one 404s"; check the other side's index or manifest first, then request. Don't set `crossOrigin` on remote images unless the server sends back
+  `Access-Control-Allow-Origin` (you only need it to read pixels — drawing into a canvas and sampling colors).
 
 ## External links
 

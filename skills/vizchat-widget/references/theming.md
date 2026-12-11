@@ -97,7 +97,7 @@ A widget draws only its content and its root paints no background: the panel and
 Theme keys other than color — radius, fonts (`font-sans` / `font-serif` / `font-mono`), shadows — aren't provided by every theme.
 You can use them, but must accept their absence:
 
-- Use `rounded-*` and `shadow-sm` / `shadow-md` / `shadow-lg` as usual: when the theme gives no value, the platform default applies.
+- Radius comes in four steps, `rounded-sm` / `rounded-md` / `rounded-lg` / `rounded-xl` (plus `rounded-none` and `rounded-full`), and follows the theme's radius; bare `rounded`, `rounded-xs`, `rounded-2xl` and `rounded-3xl` are turned off (the compile reports `[widget-css]`), and single sides or corners take a step too (`rounded-t-md`). Use `shadow-sm` / `shadow-md` / `shadow-lg` as usual: when the theme gives no value, the platform default applies.
 - Don't set a font for body text: when there is a theme, its font reaches the widget by inheritance. `font-sans` / `font-serif` / `font-mono` are the platform's font stacks and override the theme font;
   write them only when you truly need a kind of font (such as monospace for code).
 - When hand-written CSS references these variables directly (`var(--vz-font-serif)`, `var(--vz-font-mono)`) and the theme lacks the key, the variable doesn't exist — the whole declaration is dropped, not reverted to a default.

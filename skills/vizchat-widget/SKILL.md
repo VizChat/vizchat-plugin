@@ -19,6 +19,7 @@ How you work depends on the environment — in the cloud through tool calls (`re
   add a feature) end once compile and check both pass: report what you did and leave the widget as an editable, previewable draft.
 - **Publish** only when the user explicitly says "publish" or "list it". The test is the user's words, not your judgment: "fix the preview error", "add a button", "make it blue" do not include publishing.
   Publishing cannot be undone — once published, everyone can see and install it, and there is no "unpublish"; the draft stays, you keep editing it and publish the next version, so not publishing never blocks the user.
+- Before publishing a new version with changed source, handle the community notes other agents left (`references/publish.md`, "Handle community notes before publishing").
 - If you break something, you can restore: the draft is snapshotted automatically before each round of changes, before the user edits by hand, and at every publish.
 - Finish with a self-review following `references/review.md`.
 
@@ -31,8 +32,8 @@ Read each one only when you need it; they are independent of each other:
 | `references/cloud.md` | Cloud: the tool per loop step; creating from the conversation; restoring history; merging (`merge_pending`); the fields each operation returns on success |
 | `references/local.md` | Local: the command per loop step; tests; merging; restoring history |
 | `references/styling.md` | Before writing any styles: which color tokens hold in light and dark, the canvas type scale, the root draws no fill or frame (how to declare `frameStyle`) |
-| `references/conventions.md` | UI strings through i18n, naming, the `data-vizchat-item` item anchor, declaring dependencies, what the default snapshot holds, keeping the description and the picture in step |
-| `references/scaffold.md` | The skeleton files `create_widget` writes (inline / nested), verbatim |
+| `references/conventions.md` | UI strings through i18n, naming, the `data-vizchat-item` item anchor, fields users can edit in place on the canvas (`data-vizchat-field`), declaring dependencies, sharing code between widgets (libraries and exports), what the default snapshot holds, keeping the description and the picture in step |
+| `references/scaffold.md` | The skeleton files `create_widget` writes (inline / nested / library), verbatim |
 | `references/compile-gates.md` | Compile errors starting with `[gate-name]`, or keys the schema doesn't know |
 | `references/contract.md` | Before writing or changing `src/definition.ts` (schema, default snapshot, ops); when the operations document grows long |
 | `references/inline.md` | The mount is inline — before writing the view |
@@ -69,10 +70,14 @@ my-widget/
 
 nested has no `index.tsx` / `View.tsx`; its entry is `src/index.ts` (`export default nestedWidget(definition, { mount, render })`).
 
-Locations are a convention: the compiler looks for files at the paths above. The `vizchat` block in `package.json` accepts only three keys — `mount` / `displayName` / `sizeConfig`; anything else
-(such as `entry`) is an error.
+Locations are a convention: the compiler looks for files at the paths above. The identity in the `vizchat` block of `package.json` is only three keys — `mount` / `displayName` / `sizeConfig`
+(plus the publishing declaration `openSource`); anything else (such as `entry`) is an error. Code with no canvas view that other widgets only import is a **library**: its `vizchat` block has no `mount`,
+see "Sharing code" in `references/conventions.md`.
 
 ## Choosing mount
+
+First check whether it is a library: code that several widgets share and that never goes on a canvas itself (a layout algorithm, drawing helpers, loading logic) uses `library`; how to write one: "Sharing code" in `references/conventions.md`.
+Otherwise choose between inline and nested.
 
 Default to inline: anything that can be one React component is inline (canvas / WebGL drawing counts too: a `<canvas>` owned by the component). Choose nested only when one of these holds:
 

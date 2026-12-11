@@ -7,7 +7,7 @@ Follow this page as the last step of the production flow, or when the user asks 
 `render_board` (locally `vizchat board render <file>`) renders page by page and returns each page's screenshot, measurements and findings; use `pages` to look at just a few pages and `theme`
 to look at the light or dark variant. Each page is captured in its end state (after all its cues have run): a caption card that goes away when its sentence ends, or the middle of a step-by-step reveal, is not in it — use
 `cues: [{ page, cue }]` to capture the moment that cue is speaking, and check on that image whether the card covers a title or another widget. Passing only `cues` skips the page end states;
-at most 8 screenshots per call in total. Findings cover these dimensions:
+at most 8 screenshots per call in total. To see the process of an animation — strokes being drawn, camera flights, transitions — take frames locally (`--frames` / `--at-ms`; see the local operations reference in `vizchat-basics`). Findings cover these dimensions:
 
 | Dimension | What is checked |
 | --- | --- |
@@ -16,7 +16,10 @@ at most 8 screenshots per call in total. Findings cover these dimensions:
 | Readability | Text shrunk too far (below 70% of its size); text smaller than the smallest type style; contrast between text and background |
 | Visibility | Elements that are set but not visible (transparent, zero size, covered, labels hidden by default) |
 
-These all have a clear right and wrong. Density, spacing and alignment have no absolute standard, so they are not checked by machine: judge them from the screenshots as described in the next section; the widget count, text length and narration duration in each page summary are there for reference. When no screenshots are attached (your environment can't read images), judge from the text measurements.
+These all have a clear right and wrong. There is one finding per rule; `occurrences` lists each hit (which page, a description, the measured value and the screenshot index), and `hard_count` is the number of
+hard hits. Density, spacing and alignment have no absolute standard, so they are not checked by machine: judge them from the screenshots as described in the next section. The page summaries are there for reference: compare `narration_seconds` (estimated narration
+length) with the narration length in the personal preferences, use `text_chars` and `widget_count` to see whether a page is too full and `min_font_px` for the smallest text; on a page with `timed_out` true
+the measurements are of an unfinished picture, so render it again before judging. When no screenshots are attached (your environment can't read images), judge from the text measurements.
 
 ## 2. Then look at what needs judgment
 

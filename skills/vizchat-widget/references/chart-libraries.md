@@ -26,7 +26,7 @@ by the widget (declared in `dependencies`); the entry never imports it and only 
   count, or a heatmap and the like, lands on the end state directly); memoize the figure on its content with `useMemo`. Vega has no transitions
   between states, so every draw is final.
 - **Strict CSP**: MCP hosts do not allow `eval`. Vega expressions are evaluated only through `vega-interpreter` (the entry wires
-  it); do not create `new vega.View(...)` yourself and bypass it. The verification page runs without eval and reports this before publishing.
+  it); do not create `new vega.View(...)` yourself and bypass it. If the widget uses eval, the review reports a `widget.strict_host` note, and the widget shows a placeholder when embedded in those hosts.
 - **Libraries the platform does not supply are bundled with your widget**: with Plotly, use `plotly.js/lib/core` and `Plotly.register([...])` only the
   traces you use (`contour`, `heatmap`, …) — do not import the whole `plotly.js` (several times larger, and the `image` trace depends on Node
   built-ins). `lib/core` has no type declarations; write `declare module 'plotly.js/lib/core'` in the widget, typed as `PlotlyModule` (`/plotly`).
@@ -42,7 +42,7 @@ by the widget (declared in `dependencies`); the entry never imports it and only 
   0.6 s; to play at a real pace pass a rate, `usePlayhead(target, { rate })` (units per second: 1 for simulated seconds, some number of samples
   per second), and make the speed a config field the reader can change. Outside React use the core `createPlayheadTween` (it takes `rate` too).
 - **A process with its own duration should hold the page**: during auto-play the page turns as soon as the narration ends, cutting off anything
-  still playing. Add `holdPage: holdPageField()` to the config (authors can switch it off; having it in the schema declares that the widget holds
+  still playing. Add `holdPage: holdPageField()` to the config's `display` group (the path is fixed at `config.display.holdPage`; anywhere else, compiling reports `[shared-field-placement]`; authors can switch it off; having it in the schema declares that the widget holds
   the page, which video export uses for its estimate) and pass its value on: a rate-driven playhead `usePlayhead(target, { rate, holdPage })` holds
   automatically; anything else (a running countdown, your own long animation) uses `usePageHold(active && holdPage, { reason, expectedMs })` —
   `reason` is one sentence for the viewer (through i18n), `expectedMs` the time left at the moment of holding. Nested widgets use
@@ -76,8 +76,8 @@ by the widget (declared in `dependencies`); the entry never imports it and only 
 
 ## Maps (Leaflet)
 
-- Import `leaflet/dist/leaflet-src.esm.js` (the ESM build, which does not write a global `window.L`) and take the types from `leaflet`; use the svg
-  renderer so paths are DOM and can carry anchors.
+- Import `leaflet/dist/leaflet-src.esm.js` (the ESM build, which does not write a global `window.L`) and take the types from `leaflet`: add `@types/leaflet` to `dependencies` and write
+  `declare module 'leaflet/dist/leaflet-src.esm.js' { export * from 'leaflet'; }` in a file under `src/`. Use the svg renderer so paths are DOM and can carry anchors.
 - No country or province boundaries are built in; boundary data comes from the author (a GeoJSON file in the workspace, read with `useHostFetch`).
   A tile basemap is optional, with the URL and attribution given by the author; the tile server must allow CORS.
 - Give the map container `isolation: isolate`: Leaflet's panes carry z-index 400 and above and would otherwise cover legends and notices.

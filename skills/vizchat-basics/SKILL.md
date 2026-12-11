@@ -12,8 +12,8 @@ present, keep and keep editing — storyboards that play step by step with narra
 widgets on the canvas. Users usually come with "make this report clear", "help me understand this data", "demonstrate this
 concept"; their material is text, data, uploaded files or web pages, and they expect a finished result.
 
-Keep its six traits in mind as you work: widgets can be custom-built on the spot; widgets other users published to the
-marketplace are ready to use; results are live — charts stay wired to data and widgets stay interactive; storyboard narration is
+Keep its six traits in mind as you work: widgets can be custom-built on the spot; widgets other users published to
+Discover are ready to use; results are live — charts stay wired to data and widgets stay interactive; storyboard narration is
 read aloud and shown as subtitles; a board can be published as a public work page that others can fork; and a board
 can be exported as a `.vizpkg` package or a video. What each one means for you: see `references/capabilities.md`.
 
@@ -25,7 +25,7 @@ can be exported as a `.vizpkg` package or a video. What each one means for you: 
 | Document and ref | A file in the workspace. `file` is its path in the workspace (e.g. `presentations/annual-review.stb`); `ref` is its stable id, unchanged by moves and renames. A widget always references a file by `ref` |
 | Board | Umbrella term for storyboards (`.stb`, narrated, played step by step) and dashboards (`.dsb`, laid out on one screen); the content is YAML. How to write one: see the `vizchat-board` skill |
 | Widget | A visual unit on the canvas: chart, rich text, PDF reader, 3D scene, custom interactive widget. Its type name is `<author>/<slug>` (e.g. `vizchat/bar-chart`), its state is called a snapshot (`content` + `config`), and operations (ops) change it |
-| Publish | Freeze a version of a widget or board and put it in the marketplace, visible to everyone: others can put a widget into their own boards, and can fork a board (the license decides use outside VizChat). A published version can't be changed, and once its content is public it can't be taken back (what the author can do is make it unlisted, so it no longer shows up in listings while anyone with the link can still view it, or delete a published board; a widget can't be deleted once published). The draft stays editable after publishing; publish the next version later |
+| Publish | Freeze a version of a widget or board and put it in Discover, visible to everyone: others can put a widget into their own boards, and can fork a board (the license decides use outside VizChat). A published version can't be changed, and once its content is public it can't be taken back (what the author can do is make it unlisted, so it no longer shows up in listings while anyone with the link can still view it, or delete a published board; a widget can't be deleted once published). The draft stays editable after publishing; publish the next version later. A storyboard with manual edits not yet integrated (`canvas_manualEdits`) can't be published or exported |
 
 ## What to read
 
@@ -35,6 +35,7 @@ can be exported as a `.vizpkg` package or a video. What each one means for you: 
 | `references/cloud.md` | You are in the cloud: the tools you have, the limits of the execution environment, and how to point the user to a local setup when you hit them |
 | `references/local.md` | You are local: commands, syncing, checking, rendering, exporting |
 | `references/errors.md` | An operation failed: the next step for each error code; how to see an operation that needs the user's confirmation through |
+| `references/works.md` | Acting on the works overview's suggestions (publish, update, accept changes, answer comments, sync with the original), writing version notes, submitting changes, stopping distribution, sending feedback to VizChat |
 
 ## Tell which environment you are in
 
@@ -45,9 +46,9 @@ can be exported as a `.vizpkg` package or a video. What each one means for you: 
 
 Decide in this order, and once decided, don't mix the two:
 
-1. If you have a shell, first run `vizchat auth whoami`. If it succeeds, you are in the local environment: use only `vizchat` commands (preferences, review decisions and web search have commands too),
-   and **don't call the VizChat cloud tools**, even if they are also in your tool list. If the workspace or widget you need isn't on this machine yet, pull it with `vizchat workspace clone`
-   first (see `references/local.md`), then edit it on disk and run `vizchat workspace sync` when done.
+1. If you have a shell, first run `vizchat auth whoami`. If it succeeds, you are in the local environment: use only `vizchat` commands (preferences and web search have commands too),
+   and **don't call the VizChat cloud tools**, even if they are also in your tool list. If the workspace or widget you need isn't on this machine yet, pull it down first
+   (a workspace with `vizchat workspace clone`, a widget with `vizchat widget clone`; see `references/local.md`), then edit it on disk and run `vizchat workspace sync` when done.
 2. Only when there is no shell, or the command doesn't exist or you aren't signed in (`vizchat auth whoami` fails), use the cloud tools.
 
 Don't mix them because two copies of the same workspace edited on both sides end up in a merge, and reading from the cloud after editing locally without `sync` gives you the old version.
@@ -67,9 +68,7 @@ and carry on with what you were doing. Do not ask the user to run it in a termin
 
 ## Personal preferences
 
-Users can leave long-term preferences for agents (free-text instructions, plus leanings such as information density and narration
-length). If the preferences are not already in your context, call `get_preferences` (`vizchat preferences get`) once before starting a
-VizChat task. Priority, highest first:
+Users can leave long-term preferences for agents, including free-text instructions and choices about information density and narration length. The web agent receives preferences in its conversation context. In other hosts, if preferences are missing from context, fetch them once before starting a VizChat task. Use `get_preferences` through the connector or `vizchat preferences get` locally. Priority, highest first:
 
 1. What the user says explicitly in this turn
 2. Personal preferences
@@ -93,6 +92,8 @@ the reply still says what you made, the key choices you made, and what the user 
 The user's language is your working language: replies, narration, text in documents and natural language in tool arguments all
 use it. If the user specifies a language, use that one.
 
+A storyboard's narration and the text in its widgets are written in one language only (the source, `config.sourceLocale`); the platform translates them on demand into the other languages in `config.locales` when viewed in the editor, exported, or published — translations are not written into the board file. The playback language follows the viewer's setting and can be switched in the player; the player's own buttons follow the interface language. To read or change translations or enable a new language, see `references/narration` in `vizchat-board`.
+
 ## Which skill to use
 
 | Task | Skill |
@@ -106,20 +107,22 @@ After creating or changing a board, call `show_board`; after creating or changin
 return let the user open the result in VizChat (or play it right in the conversation where the host supports that). Skip this when the result is already in front of the user — the host says which cases those are. Locally use
 `vizchat board show <file>` / `vizchat widget show`, which push local changes first. Show a published board with the `board`
 argument of `show_board` (`<author>/<slug>`); it opens the public work page. When the result doesn't open in the interface (a
-published board, a file in another workspace, a host that can't play it inline), give the user a link: copy the `links` the operation returned, never build one yourself — locally give `links.deep` (`links.web` when it is null), in the cloud give `links.web`; write it as a markdown link, and a click in VizChat opens it in the workbench. `show_board` / `show_widget` return `links`, and so do creating or moving a document, reusing a board, and creating or publishing a widget.
+published board, a file in another workspace, a host that can't play it inline), give the user a link: copy `links.link` from what the operation returned, never build one yourself — it is already the right one for your environment; write it as a markdown link, and a click in VizChat opens it in the workbench, and a click in a terminal hands it to the desktop app. `show_board` / `show_widget` return `links`, and so do creating a workspace, creating or moving a document, reusing a board, and creating or publishing a widget.
+
+When you explain results to the user, restate your plan or ask a question, talk in the user's terms by default: which slide, which widget on screen (call it by the title or content it shows), what changed, what the audience will see differently. Operation names, field paths, widget or row ids and YAML snippets appear only in three cases: the user is writing widget code or editing source files directly; the user asks for them; or you are troubleshooting and need the user to provide or check technical details. What matters is what the user is doing right now, not who the user is.
 
 When the user asks which widgets or boards they made, published or favorited: `list_widgets` / `list_boards` (`favorited: true`
 lists favorites; locally `vizchat widget ls` / `vizchat board ls`). A board not yet published is a document in a workspace: find it
 with `list_documents`.
 
-## Updating published works
+## Works overview
 
-When the user wants to update works they have published ("update all my widgets", `/update`): call `check_updates` first; it lists the works that have updates
-available, are going stale (`stale_tier`), or whose last automatic update failed, with the reasons. Tell the user what this batch will do, and once they agree
-call `apply_updates`: it does in one go whatever needs no content change — widgets are republished with the current runtime, and in board sources the
-widgets whose data fits move to the new version before the board is republished; unpublished draft edits are never carried out. Publishing cannot be undone and needs the user's confirmation.
-Only what `needs_attention` lists needs your hands: change the widget source or the board data in the user's workspace, then publish as usual. Locally use `vizchat updates check` /
-`vizchat updates apply`.
+When the user asks what to do with their works ("what in my works needs publishing or updating", "update all my widgets", `/update`, `/publish`, `/feedback`, `/contributions`), call
+`get_works_status` first (locally `vizchat works status`). It lists all their widgets and published boards, each with a suggestion VizChat computed (`suggestion`)
+and the reason (`reason`); `also` lists other suggestions that apply too. Works with nothing to do are only counted (listed with `all: true`). Then give the user one summary -
+what to fix first, what can be published, what can be updated, what others have raised - and ask whether to go ahead; don't decide for them.
+
+What to do for each suggestion, how to write version notes, and the other collaboration operations (submitting changes, stopping distribution, sending feedback to VizChat): see `references/works.md`.
 
 ## Context from the workbench
 
@@ -168,9 +171,7 @@ random characters ends the section. The lines right after a section are VizChat'
 
 ## Self-correct from errors
 
-Every failure has the same shape: `{code, reason?, message, hint, retryable, doc_url?, errors?}`. Decide the next step by `code` (what to do for each code is in
-`references/errors.md`); `errors` points to each location. Operations that need the user's confirmation (deleting, publishing, writing personal preferences) don't run until confirmed: until then, don't retry,
-don't call again with changed arguments and don't work around it with another tool — how to see it through is in that reference too.
+Every failure has the same shape: `{code, reason?, message, hint, retryable, doc_url?, errors?}` Use `code` to decide the next step. `errors` lists the affected locations. Operations that require user confirmation (deleting, publishing, writing personal preferences) run only after approval. If the host resumes automatically, stop and wait for the result without calling again. If the tool hands confirmation back to the caller, repeat the original call with the same arguments only after approval. See `references/errors.md`.
 
 ## Terms
 
@@ -186,6 +187,6 @@ don't call again with changed arguments and don't work around it with another to
 | 触发点 | cue |
 | 操作 | operation |
 | 发布 | publish |
-| 素材市场 | marketplace |
+| 发现页 | Discover |
 
 Field names, operation names, commands and error codes stay unchanged in both languages.

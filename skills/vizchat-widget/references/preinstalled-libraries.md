@@ -2,7 +2,8 @@
 
 Declare the third-party libraries you use under `dependencies` in `package.json` as usual; compilation bundles them into your widget (inline and nested alike). Each widget uses the version it
 declares, so two widgets on the same canvas can use different versions of the same library without affecting each other. When you use the SDK's library wrapper subpaths (`@vizchat/widget-sdk/d3`, `/three`,
-`/motion`, `/exact`), declare the matching library (`d3`, `three`, `motion`, `@cortex-js/compute-engine`) yourself as well.
+`/motion`, `/exact`), declare the matching library (`d3`, `three`, `motion`, `@cortex-js/compute-engine`) yourself as well, with a version inside the peer range the SDK declares
+(see `npm view @vizchat/widget-sdk peerDependencies`; in 0.x a `^` only admits the same minor version, so copying the latest three from npm gives `ERESOLVE`).
 
 Only the packages in the table below must share a single instance with the host and are not bundled:
 

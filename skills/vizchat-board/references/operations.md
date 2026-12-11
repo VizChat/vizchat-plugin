@@ -37,6 +37,20 @@ When several rows match, take the higher one. Ordinary content like opening titl
 A widget's own operations (change data, turn pages, highlight, etc.) are in its operation docs. To "watch it grow" (set up the axes first, then overlay the function, then annotate), create an empty widget first,
 then fill it step by step with data operations tied to cues, so each cue has a visible change; when the data is given statically, fill it all at once in `initialSnapshot.content`.
 
+### Standard operations
+
+The platform provides the operations below, and they mean the same in every widget that has them. A widget's operations document lists only their signatures (the arguments depend on the widget's collections); their meaning is defined here:
+
+| Operation | Present on | What it does |
+| --- | --- | --- |
+| `addItems` | widgets whose content has collections | Add objects to named collections in bulk. Each collection field you pass is appended to, or inserted before / after an existing item when you pass `before` / `after` with its id (one collection per call then). Ids are generated when omitted; pass your own id when a later operation or a storyboard cue needs to point at that object. Ids must be unique within a collection: an id that is already taken (or repeated within the call) is an error, and nothing is added — use updateItems to change an existing object. |
+| `updateItems` | widgets whose content has collections | Update objects per collection in bulk. Each collection field takes { ids, updates } and applies the same update to every matching id. |
+| `removeItems` | widgets whose content has collections | Remove objects by id, across all collections. |
+| `replaceItems` | widgets whose content has collections | Replace every object in the given collections with a new array. Ids are optional and generated when missing. |
+| `updateConfig` | widgets whose config has fields | Update configuration. Values are deep-merged, so nested objects can be updated partially. |
+| `highlight` | widgets that support emphasis | Emphasize these items (replaces the current emphasis). The storyboard calls this for canvas_highlight; it also works on its own. |
+| `clearHighlight` | widgets that support emphasis | Remove every emphasis set by highlight. |
+
 ## Canvas operations
 
 Canvas operations go in `operations` just like widget operations, but act on the canvas rather than inside a widget; their names always start with `canvas_` (a widget's own operations never use this prefix).
@@ -54,6 +68,7 @@ All widgets support:
 | `canvas_resizeWidget` | `{ width?: number, height?: number }` |
 | `canvas_setWidgetTitle` | `{ title: string }` |
 | `canvas_reuseWidget` | `{ widgets: {id, position, width, height, entrance}[] }` |
+| `canvas_manualEdits` | `{ widgets?: object, added?: object, removed?: string[], removedEdges?: string[] }` |
 
 ```yaml
 # Emphasis: a whole widget or data items inside it, optionally with a caption (see "Emphasis" below)
@@ -174,3 +189,7 @@ cues:
 ```
 
 One passage maps to one range cue: transient operations in the same cue are undone together at its `end`. When temporary elements need to enter and leave at different times, split them into several range cues.
+
+### Manual edits on the canvas (read-only)
+
+The canvas produces `canvas_manualEdits`: when the user edits a widget's content directly on the canvas, or adds or deletes widgets and edges, it is recorded on the slide where the edit was made (`widgets` / `added` / `removed` / `removedEdges`), and deleted once integrated into the real operations and narration. Read-only — don't add or change its entries; only delete entries, or the whole operation, after integrating them.

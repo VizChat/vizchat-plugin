@@ -1,7 +1,7 @@
 # Motion
 
 Decide how the widget should move while you build it. Motion should carry meaning — where a new row came from, where a deleted one went,
-what a value changed from and to, which step is being explained. Do not animate just for decoration, and do not loop.
+what a value changed from and to, which step is being explained. Do not animate just for decoration, and do not loop something that expresses nothing (a loop that is itself the meaning, such as a flow or a pulse, is fine).
 
 - **Follow the narration**: every snapshot change has an intent — animate while the narration advances, land on the end state when the
   reader jumps between pages, seeks, takes a thumbnail or prefers reduced motion. Read it with `useMotionIntent()` (`/react`, or `/vue` for Vue).
@@ -24,8 +24,19 @@ what a value changed from and to, which step is being explained. Do not animate 
     Call `markLocal()` before a change the widget commits itself (releasing a drag, writing back the view) so that change is not interpolated and follows the hand;
     call `finish()` when the user starts dragging.
   - Third-party libraries (ECharts, Leaflet, p5): the library's own animation, switched by the intent.
-  - A process that unfolds over time (motion, a route drawn segment by segment, samples piling up): the playhead `usePlayhead` — the snapshot
-    stores the target time, never the wall clock.
+  - A seekable process that unfolds over time (motion, a route drawn segment by segment, samples piling up): the playhead `usePlayhead(target)` — the snapshot
+    stores the target time, never the wall clock; the view tweens towards it, keeps the settled gate closed while moving, and is final once it arrives.
+  - Continuous motion that depends only on time, not on the snapshot (flow along a pipe, a pulsing signal, a background): `useBoardClockTime(active)` (`/react`) returns the board clock's `t` right now (ms)
+    and re-renders every frame while it should move. Make the picture a pure function of `t`; it registers no settled source, so every frame counts as final and a loop that never ends does not hold up thumbnails or export —
+    thumbnails see the clock at 0, reduced motion freezes it, and outside the canvas viewport it stops; none of these runs a loop. With `active` set to `false` (nothing in the picture moves) no loop runs.
+    To draw imperatively on a canvas, read `useBoardClock()` and run your own rAF; nested reads `ctx.clock`.
+
+    ```tsx
+    const t = useBoardClockTime(content.flowing);
+    const dashOffset = -((t % 1200) / 1200) * 16; // one dash period flows past every 1.2 s
+    return <path d={d} strokeDasharray="8 8" strokeDashoffset={dashOffset} />;
+    ```
+
 - **Readiness**: the platform waits for animations to finish before it treats the picture as final (thumbnails and video export wait for it).
-  CSS transitions, motion and d3 transitions are waited for; an animation you drive yourself with `requestAnimationFrame` must keep the settled
-  gate closed while it runs (`usePlayhead` does this for you).
+  CSS transitions, motion and d3 transitions are waited for; an animation you drive yourself with `requestAnimationFrame` that runs to an end must keep the settled
+  gate closed while it runs (`usePlayhead` does this for you); a loop that is a pure function of `t` (`useBoardClockTime`) does not close it.
